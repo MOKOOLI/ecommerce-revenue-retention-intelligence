@@ -23,6 +23,7 @@ The project is evolving from a static analytics report into a filterable commerc
 - Commerce data connections roadmap page for Shopify, WooCommerce, CSV/Excel, REST APIs and future warehouse integrations
 - FastAPI service foundation with liveness/readiness probes, platform metadata and a validated non-persistent onboarding preview endpoint
 - Lazy SQLAlchemy engine/session factory, PostgreSQL transaction-local workspace scope helper and verified-context contract
+- SQLAlchemy ORM mappings for workspaces, memberships, data sources, import jobs and audit events, aligned with the reviewed schema draft
 
 ## Run locally
 
@@ -58,6 +59,8 @@ The onboarding API validates and returns a normalized brief in the response only
 The database layer is deliberately lazy: importing the API does not open a connection. Configure `DATABASE_URL` only in a local or isolated development environment when ready to test persistence. Standard `postgresql://` URLs are routed through the installed psycopg 3 driver.
 
 `api.security.workspace.WorkspaceContext` is an immutable server-side context contract. It must only be created after cryptographic identity verification and active-membership authorization; never construct it from an untrusted request's workspace ID. `workspace_transaction` applies PostgreSQL `set_config(..., true)` within the transaction before queries, so the RLS setting is transaction-local. It intentionally refuses to pretend SQLite provides PostgreSQL RLS.
+
+The ORM registry is available from `api.models`. Its five mappings describe the workspace, membership, data-source, import-job and audit-event tables, including tenant-aware uniqueness and the composite import-job/data-source foreign key. The mappings do not create tables or run migrations.
 
 No API route currently exposes database access, and no migration is run automatically. The PostgreSQL migration remains a reviewed draft; do not point this prototype at production data.
 
