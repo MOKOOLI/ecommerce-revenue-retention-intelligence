@@ -1,9 +1,7 @@
--- Initial PostgreSQL workspace schema.
+-- Initial PostgreSQL 13+ workspace schema.
 -- Review and apply only to an isolated development database first.
 -- The application must set app.current_workspace_id transaction-locally
 -- after verifying the user's identity and active membership.
-
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE IF NOT EXISTS workspaces (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
