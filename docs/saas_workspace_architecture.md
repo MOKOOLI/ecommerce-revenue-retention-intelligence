@@ -40,6 +40,17 @@ The initial schema draft is at `db/migrations/0001_workspace_foundation.sql`. It
 
 Use composite foreign keys or equivalent constraints to prevent a child record from referencing a parent in another workspace. Index workspace IDs on all tenant-owned tables. The schema enables and forces row-level security on tenant-owned tables. Policies compare `workspace_id` with the transaction-local `app.current_workspace_id` setting. This is defense in depth, not identity verification: only a trusted backend may set this value after authentication and membership checks. Use a dedicated runtime database role that does not own the tables and has neither superuser nor `BYPASSRLS`; never expose arbitrary SQL or direct database credentials to clients. Application authorization and scoped queries remain mandatory.
 
+## Implemented database primitives
+
+- `api/database.py` creates SQLAlchemy engines and session factories lazily; importing the API does not connect to a database.
+- Standard PostgreSQL URLs use the installed psycopg 3 driver.
+- `WorkspaceContext` is an immutable contract carrying a UUID workspace identifier and a verified identity subject. It must only be constructed after identity verification and active membership checks.
+- `workspace_transaction` starts a transaction and applies `set_config('app.current_workspace_id', ..., true)` before yielding the session. The setting is transaction-local and is cleared by PostgreSQL when the transaction ends.
+- The helper rejects non-PostgreSQL sessions rather than implying SQLite offers equivalent RLS protections.
+- Unit tests cover missing configuration, lazy engine creation, context validation and the non-PostgreSQL fail-closed behavior.
+
+These are infrastructure primitives, not authentication. No route currently accepts a workspace ID or exposes database reads/writes. Do not construct a context from untrusted client input.
+
 ## Data isolation rules
 
 - Derive tenant scope on the server after authentication and membership validation.
