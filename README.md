@@ -16,6 +16,7 @@ The project is evolving from a static analytics report into a filterable commerc
 - Conservative 90-day revenue forecast
 - Customer action list with segment-based retention suggestions
 - CSV exports for filtered orders and customer actions
+- In-session CSV and Excel (.xlsx) import with required-column validation, duplicate detection and a visible data-quality report
 
 ## Run locally
 
@@ -55,4 +56,4 @@ The included dataset is synthetic and is intended for demonstration and developm
 - The demo dataset is synthetic.
 - Forecasts are planning baselines, not guarantees.
 - RFM risk scores are operational heuristics and must not be presented as validated churn probabilities.
-- The current app is a single-workspace analytics prototype; authentication, tenant isolation, governed connectors and production data controls are future product work.
+- The current app remains a single-workspace prototype. Upload handling is not authentication or tenant isolation; multi-user access controls, tenant-scoped persistence, governed connectors and production data controls are future product work.
