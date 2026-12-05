@@ -22,6 +22,7 @@ The project is evolving from a static analytics report into a filterable commerc
 - Premium workspace profile and team directory preview page (session-only sample data)
 - Commerce data connections roadmap page for Shopify, WooCommerce, CSV/Excel, REST APIs and future warehouse integrations
 - FastAPI service foundation with liveness/readiness probes, platform metadata and a validated non-persistent onboarding preview endpoint
+- Lazy SQLAlchemy engine/session factory, PostgreSQL transaction-local workspace scope helper and verified-context contract
 
 ## Run locally
 
@@ -50,9 +51,17 @@ uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
 
 Set `ALLOWED_ORIGINS` to a comma-separated list of trusted frontend origins when cross-origin browser access is needed. CORS is disabled when the variable is empty.
 
-The onboarding API validates and returns a normalized brief in the response only. It does not create an account, persist a workspace, save data, or call external services. `DATABASE_URL` is only reported as configured/not configured; no database connection is attempted.
+The onboarding API validates and returns a normalized brief in the response only. It does not create an account, persist a workspace, save data, or call external services. `DATABASE_URL` is only reported as configured/not configured by the readiness endpoint; no database connection is attempted there.
 
-Run the reproducible batch pipeline and tests (including API contracts and syntax checks for Streamlit multipage screens):
+### Database foundation
+
+The database layer is deliberately lazy: importing the API does not open a connection. Configure `DATABASE_URL` only in a local or isolated development environment when ready to test persistence. Standard `postgresql://` URLs are routed through the installed psycopg 3 driver.
+
+`api.security.workspace.WorkspaceContext` is an immutable server-side context contract. It must only be created after cryptographic identity verification and active-membership authorization; never construct it from an untrusted request's workspace ID. `workspace_transaction` applies PostgreSQL `set_config(..., true)` within the transaction before queries, so the RLS setting is transaction-local. It intentionally refuses to pretend SQLite provides PostgreSQL RLS.
+
+No API route currently exposes database access, and no migration is run automatically. The PostgreSQL migration remains a reviewed draft; do not point this prototype at production data.
+
+Run the reproducible batch pipeline and tests (including API contracts, database foundation and syntax checks for Streamlit multipage screens):
 
 ```bash
 python run_analysis.py
