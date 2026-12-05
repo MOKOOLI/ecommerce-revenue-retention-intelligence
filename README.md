@@ -60,7 +60,7 @@ The database layer is deliberately lazy: importing the API does not open a conne
 
 `api.security.workspace.WorkspaceContext` is an immutable server-side context contract. It must only be created after cryptographic identity verification and active-membership authorization; never construct it from an untrusted request's workspace ID. `workspace_transaction` applies PostgreSQL `set_config(..., true)` within the transaction before queries, so the RLS setting is transaction-local. It intentionally refuses to pretend SQLite provides PostgreSQL RLS.
 
-The ORM registry is available from `api.models`. Its five mappings describe the workspace, membership, data-source, import-job and audit-event tables, including tenant-aware uniqueness and the composite import-job/data-source foreign key. The mappings do not create tables or run migrations.
+The ORM registry is available from `api.models`. Its five mappings describe the workspace, membership, data-source, import-job and audit-event tables, including tenant-aware uniqueness and the composite import-job/data-source foreign key. The mappings do not create tables or run migrations. `api.repositories.WorkspaceRepository` provides tenant-scoped workspace and data-source reads, data-source creation with an atomic audit event, and bounded import-job listing. Each repository operation applies both explicit workspace predicates and the transaction-local RLS helper.
 
 No API route currently exposes database access, and no migration is run automatically. The PostgreSQL migration remains a reviewed draft; do not point this prototype at production data.
 
