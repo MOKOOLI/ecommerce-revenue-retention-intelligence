@@ -21,6 +21,7 @@ The project is evolving from a static analytics report into a filterable commerc
 - Interactive three-step business onboarding preview (session-only setup brief; no account creation)
 - Premium workspace profile and team directory preview page (session-only sample data)
 - Commerce data connections roadmap page for Shopify, WooCommerce, CSV/Excel, REST APIs and future warehouse integrations
+- FastAPI service foundation with liveness/readiness probes, platform metadata and a validated non-persistent onboarding preview endpoint
 
 ## Run locally
 
@@ -33,7 +34,25 @@ streamlit run app/dashboard.py
 
 The Streamlit multipage navigation also includes **Get Started**, **Workspace** and **Data Connections** preview pages. These are UI prototypes, not authenticated production workflows.
 
-Run the reproducible batch pipeline and tests (including syntax checks for Streamlit multipage screens):
+### Run the API
+
+Start the API in a second terminal:
+
+```bash
+uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+- Liveness: `GET /healthz`
+- Readiness and dependency disclosure: `GET /readyz`
+- Platform metadata: `GET /api/v1/meta`
+- Onboarding validation preview: `POST /api/v1/onboarding/preview`
+- Interactive API docs: `/docs`
+
+Set `ALLOWED_ORIGINS` to a comma-separated list of trusted frontend origins when cross-origin browser access is needed. CORS is disabled when the variable is empty.
+
+The onboarding API validates and returns a normalized brief in the response only. It does not create an account, persist a workspace, save data, or call external services. `DATABASE_URL` is only reported as configured/not configured; no database connection is attempted.
+
+Run the reproducible batch pipeline and tests (including API contracts and syntax checks for Streamlit multipage screens):
 
 ```bash
 python run_analysis.py
@@ -82,4 +101,5 @@ The policy is framework-independent and covered by unit tests. It is not yet con
 - Forecasts are planning baselines, not guarantees.
 - RFM risk scores are operational heuristics and must not be presented as validated churn probabilities.
 - Uploads are session-scoped and in-memory only.
+- The API currently runs in preview mode: authentication, database persistence, workspace membership enforcement and tenant-scoped repositories are not enabled.
 - The current Streamlit app remains a single-workspace prototype. Onboarding selections and workspace profile edits are session-only, and the team directory uses sample records. Authentication, invitations, persisted memberships, tenant-scoped persistence, live governed connectors and production data controls are not yet implemented.
