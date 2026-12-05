@@ -1,0 +1,58 @@
+"""Database primitives; no connection is opened at import time."""
+from __future__ import annotations
+
+import os
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.orm import Session, sessionmaker
+
+from api.security.workspace import WorkspaceContext
+
+
+def database_url() -> str:
+    """Return the configured database URL or fail explicitly."""
+    value = os.getenv("DATABASE_URL", "").strip()
+    if not value:
+        raise RuntimeError("DATABASE_URL is not configured")
+    return value
+
+
+def create_database_engine(url: str | None = None) -> Engine:
+    """Create an engine on demand; callers own its lifecycle."""
+    resolved = url or database_url()
+    if not resolved:
+        raise ValueError("A non-empty database URL is required")
+    return create_engine(resolved, pool_pre_ping=True)
+
+
+def create_session_factory(engine: Engine) -> sessionmaker[Session]:
+    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+def apply_workspace_scope(session: Session, context: WorkspaceContext) -> None:
+    """Set transaction-local PostgreSQL RLS scope using a bound parameter."""
+    if session.get_bind().dialect.name != "postgresql":
+        raise RuntimeError("Workspace RLS scope is supported only on PostgreSQL")
+    session.execute(
+        text("SELECT set_config('app.current_workspace_id', :workspace_id, true)"),
+        {"workspace_id": str(context.workspace_id)},
+    )
+
+
+@contextmanager
+def workspace_transaction(
+    session_factory: sessionmaker[Session],
+    context: WorkspaceContext,
+) -> Iterator[Session]:
+    """Yield a transaction with RLS scope set before application queries.
+
+    The caller must supply a WorkspaceContext created by trusted server-side
+    authentication and membership validation. PostgreSQL's SET LOCAL setting
+    is automatically cleared when the transaction ends.
+    """
+    with session_factory() as session:
+        with session.begin():
+            apply_workspace_scope(session, context)
+            yield session
