@@ -8,6 +8,7 @@ from src.cleaning import load_and_clean
 from src.metrics import cohort_retention, forecast, kpis, monthly, product_analysis, rfm
 from src.dashboard_data import filter_orders
 from src.retention_playbook import build_retention_playbook
+from src.ingestion import load_uploaded_dataset
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "raw" / "orders.csv"
@@ -55,14 +56,33 @@ def section_title(title: str, note: str | None = None) -> None:
     if note:
         st.markdown(f'<p class="section-note">{note}</p>', unsafe_allow_html=True)
 
+st.sidebar.markdown("## ◈ Commerce Intelligence")
+st.sidebar.caption("GROWTH COMMAND CENTER")
+st.sidebar.divider()
+st.sidebar.markdown("### Data workspace")
+uploaded_file = st.sidebar.file_uploader(
+    "Import order data",
+    type=["csv", "xlsx", "xls"],
+    help="Upload an order export. Files are processed in memory for this session and are not saved to the repository.",
+)
+
 try:
-    raw = load_data()
+    if uploaded_file is not None:
+        raw, import_report = load_uploaded_dataset(uploaded_file.getvalue(), uploaded_file.name)
+        st.sidebar.success(f"Imported {import_report['usable_rows']:,} validated rows")
+        with st.sidebar.expander("Import quality report"):
+            st.write(f"Source rows: {import_report['source_rows']:,}")
+            st.write(f"Duplicate rows removed: {import_report['duplicate_rows_removed']:,}")
+            st.write(f"Invalid dates repaired: {import_report['invalid_dates_repaired']:,}")
+            st.write(f"Rows with invalid numeric values: {import_report['rows_with_invalid_numeric_values']:,}")
+            st.write(f"Unique customers: {import_report['customers']:,}")
+    else:
+        raw = load_data()
+        st.sidebar.info("Demo workspace · synthetic sample data")
 except Exception as exc:
     st.error(f"Could not load the commerce dataset: {exc}")
     st.stop()
 
-st.sidebar.markdown("## ◈ Commerce Intelligence")
-st.sidebar.caption("GROWTH COMMAND CENTER")
 st.sidebar.divider()
 
 min_date, max_date = raw.order_date.min().date(), raw.order_date.max().date()
