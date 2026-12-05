@@ -32,7 +32,7 @@ streamlit run app/dashboard.py
 The Streamlit multipage navigation also includes **Workspace** and **Data Connections** preview pages. These are UI prototypes, not authenticated production workflows.
 ```
 
-Run the reproducible batch pipeline and tests:
+Run the reproducible batch pipeline and tests (including syntax checks for Streamlit multipage screens):
 
 ```bash
 python run_analysis.py
