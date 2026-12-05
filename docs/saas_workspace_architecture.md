@@ -1,0 +1,73 @@
+# SaaS workspace architecture — implementation blueprint
+
+## Status
+
+Design blueprint only. This document does not provision infrastructure, connect an identity provider, create database objects or migrate customer data.
+
+The current Streamlit application is still a single-workspace prototype. The authorization policy in `src/access_control.py` is a tested domain primitive, not an end-to-end security boundary.
+
+## Target request flow
+
+1. An OIDC-compatible identity provider authenticates the user.
+2. The backend validates the identity token (issuer, audience, signature, expiry and nonce) and derives the immutable subject identifier.
+3. The server loads an active membership for the requested workspace.
+4. The authorization policy checks the membership role and requested permission.
+5. The data-access layer derives the workspace scope from the verified membership. It must never trust a client-supplied `workspace_id` as proof of access.
+6. Every read, write, export and background job is scoped to that workspace.
+7. Audit events record actor, workspace, action, resource and timestamp without storing secrets or raw customer payloads.
+
+## Initial role matrix
+
+| Capability | Owner | Admin | Analyst | Viewer |
+|---|---:|---:|---:|---:|
+| View dashboard | Yes | Yes | Yes | Yes |
+| Import data | Yes | Yes | Yes | No |
+| Export data | Yes | Yes | Yes | No |
+| Manage members | Yes | Yes | No | No |
+| Manage workspace | Yes | Yes | No | No |
+
+The matrix is implemented in `src/access_control.py`. Any future change to this matrix must update its tests and this document together.
+
+## Persistence model
+
+Recommended PostgreSQL entities:
+
+- `workspaces`: workspace identity, display name, status and timestamps.
+- `workspace_memberships`: workspace ID, external identity subject, role, active state and timestamps. Unique constraint on (workspace_id, identity_subject).
+- `data_sources`: workspace-owned source metadata, connector type, configuration reference and status. Secrets belong in a secret manager, never in this table as plaintext.
+- `import_jobs`: workspace ID, source, requested by, status, row counts, safe error code and timestamps. Use an idempotency key scoped to workspace.
+- `audit_events`: workspace ID, actor subject, action, resource type/ID, outcome and timestamp.
+
+Use composite foreign keys or equivalent constraints to prevent a child record from referencing a parent in another workspace. Index workspace IDs on all tenant-owned tables. Consider PostgreSQL row-level security as defense in depth, but do not rely on it instead of application authorization and correctly scoped queries.
+
+## Data isolation rules
+
+- Derive tenant scope on the server after authentication and membership validation.
+- Require workspace scope in every repository method; avoid unscoped "get by ID" helpers for tenant-owned records.
+- Include workspace ID in uniqueness constraints where identifiers are tenant-local.
+- Use private object storage paths partitioned by opaque workspace IDs for future uploads; use short-lived signed URLs and enforce authorization before issuing them.
+- Keep raw upload content out of logs. Store import status and quality summaries separately from source payloads.
+- Background tasks must carry a verified workspace context and re-check that the membership or service authorization remains valid.
+- Exports must use the same tenant-scoped query path as dashboard reads.
+
+## Rollout sequence
+
+1. Complete domain contracts and authorization tests. (Started)
+2. Select and configure an identity provider; validate OIDC tokens server-side.
+3. Add PostgreSQL persistence and migrations for workspaces, memberships, sources, import jobs and audit events.
+4. Add tenant-scoped repositories and integration tests that attempt cross-workspace reads, writes and exports.
+5. Replace the single-workspace Streamlit prototype with an authenticated server boundary or a web application architecture that supports it.
+6. Add operational controls: backups, retention, encryption, secret management, audit review, rate limits and incident procedures.
+
+## Release gates
+
+Do not connect live customer data or claim production tenant isolation until all of the following are true:
+
+- Identity is cryptographically verified server-side.
+- Membership and role checks run on every protected operation.
+- All tenant-owned persistence and object storage enforce workspace scope.
+- Automated integration tests prove cross-tenant access is denied.
+- Database migrations have been reviewed and tested on an isolated non-production database.
+- Operational controls and data-retention requirements are documented.
+
+No production database migration, external service provisioning or deployment is authorized by this blueprint.
