@@ -18,6 +18,7 @@ The project is evolving from a static analytics report into a filterable commerc
 - CSV exports for filtered orders and customer actions
 - In-session CSV and Excel (.xlsx) import with required-column validation, duplicate detection and a visible data-quality report
 - Framework-independent workspace roles and permission checks (policy foundation)
+- Interactive three-step business onboarding preview (session-only setup brief; no account creation)
 - Premium workspace profile and team directory preview page (session-only sample data)
 - Commerce data connections roadmap page for Shopify, WooCommerce, CSV/Excel, REST APIs and future warehouse integrations
 
@@ -28,9 +29,9 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app/dashboard.py
-
-The Streamlit multipage navigation also includes **Workspace** and **Data Connections** preview pages. These are UI prototypes, not authenticated production workflows.
 ```
+
+The Streamlit multipage navigation also includes **Get Started**, **Workspace** and **Data Connections** preview pages. These are UI prototypes, not authenticated production workflows.
 
 Run the reproducible batch pipeline and tests (including syntax checks for Streamlit multipage screens):
 
@@ -81,4 +82,4 @@ The policy is framework-independent and covered by unit tests. It is not yet con
 - Forecasts are planning baselines, not guarantees.
 - RFM risk scores are operational heuristics and must not be presented as validated churn probabilities.
 - Uploads are session-scoped and in-memory only.
-- The current Streamlit app remains a single-workspace prototype. Workspace profile edits are session-only, and the team directory uses sample records. Authentication, invitations, persisted memberships, tenant-scoped persistence, live governed connectors and production data controls are not yet implemented.
+- The current Streamlit app remains a single-workspace prototype. Onboarding selections and workspace profile edits are session-only, and the team directory uses sample records. Authentication, invitations, persisted memberships, tenant-scoped persistence, live governed connectors and production data controls are not yet implemented.
