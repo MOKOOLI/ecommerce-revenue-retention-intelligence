@@ -20,7 +20,7 @@ def workspace_select(model: type, context: WorkspaceContext) -> Select:
     """Build a select statement constrained to the verified workspace."""
     if model is Workspace:
         return select(model).where(Workspace.id == context.workspace_id)
-    if not hasattr(model, "workspace_id"):
+    if not hasattr(model, "__table__") or "workspace_id" not in model.__table__.columns:
         raise TypeError("Model is not workspace-scoped")
     return select(model).where(model.workspace_id == context.workspace_id)
 
@@ -63,7 +63,7 @@ class WorkspaceRepository:
         source_type: str,
         configuration: dict | None = None,
     ) -> DataSource:
-        if not isinstance(configuration or {}, dict):
+        if configuration is not None and not isinstance(configuration, dict):
             raise TypeError("configuration must be a dictionary")
         with workspace_transaction(self._session_factory, self._context) as session:
             record = DataSource(
