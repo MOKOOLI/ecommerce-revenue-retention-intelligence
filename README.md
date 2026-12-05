@@ -43,7 +43,7 @@ The included dataset is synthetic and is intended for demonstration and developm
 
 ## Metric definitions
 
-- Net revenue: completed order quantity × unit price after discounts, net of refunds according to the source pipeline.
+- Net revenue: completed order quantity × unit price after discounts. Refunded and cancelled records are excluded from completed-order KPIs.
 - Gross profit: net revenue less recorded product cost.
 - Gross margin: gross profit divided by net revenue.
 - Repeat customer rate: share of customers with more than one completed order in the selected dataset.
