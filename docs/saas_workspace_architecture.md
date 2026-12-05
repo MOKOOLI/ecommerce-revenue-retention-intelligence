@@ -2,7 +2,7 @@
 
 ## Status
 
-Design blueprint only. This document does not provision infrastructure, connect an identity provider, create database objects or migrate customer data.
+Architecture blueprint plus an unexecuted PostgreSQL schema draft. `db/migrations/0001_workspace_foundation.sql` defines the initial tables, constraints, indexes and row-level security policies. It has been committed for review only; it has not been applied to any database, and no infrastructure or identity provider has been provisioned.
 
 The current Streamlit application is still a single-workspace prototype. The authorization policy in `src/access_control.py` is a tested domain primitive, not an end-to-end security boundary.
 
@@ -30,7 +30,7 @@ The matrix is implemented in `src/access_control.py`. Any future change to this 
 
 ## Persistence model
 
-Recommended PostgreSQL entities:
+The initial schema draft is at `db/migrations/0001_workspace_foundation.sql`. It includes these PostgreSQL entities:
 
 - `workspaces`: workspace identity, display name, status and timestamps.
 - `workspace_memberships`: workspace ID, external identity subject, role, active state and timestamps. Unique constraint on (workspace_id, identity_subject).
@@ -38,7 +38,7 @@ Recommended PostgreSQL entities:
 - `import_jobs`: workspace ID, source, requested by, status, row counts, safe error code and timestamps. Use an idempotency key scoped to workspace.
 - `audit_events`: workspace ID, actor subject, action, resource type/ID, outcome and timestamp.
 
-Use composite foreign keys or equivalent constraints to prevent a child record from referencing a parent in another workspace. Index workspace IDs on all tenant-owned tables. Consider PostgreSQL row-level security as defense in depth, but do not rely on it instead of application authorization and correctly scoped queries.
+Use composite foreign keys or equivalent constraints to prevent a child record from referencing a parent in another workspace. Index workspace IDs on all tenant-owned tables. The schema enables and forces row-level security on tenant-owned tables. Policies compare `workspace_id` with the transaction-local `app.current_workspace_id` setting. This is defense in depth, not identity verification: only a trusted backend may set this value after authentication and membership checks. Use a dedicated runtime database role that does not own the tables and has neither superuser nor `BYPASSRLS`; never expose arbitrary SQL or direct database credentials to clients. Application authorization and scoped queries remain mandatory.
 
 ## Data isolation rules
 
@@ -54,7 +54,7 @@ Use composite foreign keys or equivalent constraints to prevent a child record f
 
 1. Complete domain contracts and authorization tests. (Started)
 2. Select and configure an identity provider; validate OIDC tokens server-side.
-3. Add PostgreSQL persistence and migrations for workspaces, memberships, sources, import jobs and audit events.
+3. Review `db/migrations/0001_workspace_foundation.sql`, then apply it only to an isolated development database and validate RLS using the same restricted runtime role intended for the application. Production migrations remain a separate, explicitly approved release.
 4. Add tenant-scoped repositories and integration tests that attempt cross-workspace reads, writes and exports.
 5. Replace the single-workspace Streamlit prototype with an authenticated server boundary or a web application architecture that supports it.
 6. Add operational controls: backups, retention, encryption, secret management, audit review, rate limits and incident procedures.
@@ -70,4 +70,4 @@ Do not connect live customer data or claim production tenant isolation until all
 - Database migrations have been reviewed and tested on an isolated non-production database.
 - Operational controls and data-retention requirements are documented.
 
-No production database migration, external service provisioning or deployment is authorized by this blueprint.
+The SQL file is a draft migration only. No database migration has been executed, no production database has been touched, and no external service provisioning or deployment is authorized.
