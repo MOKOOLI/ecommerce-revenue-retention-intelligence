@@ -4,7 +4,7 @@ A decision platform for online retailers that connects revenue performance, prod
 
 ## Product direction
 
-The project is evolving from a static analytics report into a filterable commercial command center. The first product increment adds a dark, executive-style Streamlit experience with metrics recalculated from the selected date range, sales channels, regions and categories.
+The project is evolving from a static analytics report into a filterable commercial command center. The first product increment adds an executive-style dark Streamlit experience with metrics recalculated from the selected date range, sales channels, regions and categories.
 
 ## Current capabilities
 
@@ -17,30 +17,43 @@ The project is evolving from a static analytics report into a filterable commerc
 - Customer action list with segment-based retention suggestions
 - CSV exports for filtered orders and customer actions
 - In-session CSV and Excel (.xlsx) import with required-column validation, duplicate detection and a visible data-quality report
+- Framework-independent workspace roles and permission checks (policy foundation)
 
 ## Run locally
 
-\`\`\`bash
+```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app/dashboard.py
-\`\`\`
+```
 
-Run the reproducible batch pipeline:
+Run the reproducible batch pipeline and tests:
 
-\`\`\`bash
+```bash
 python run_analysis.py
 pytest -q
-\`\`\`
+```
 
 ## Data contract
 
-Replace \`data/raw/orders.csv\` with an order export containing:
+Replace `data/raw/orders.csv` with an order export containing:
 
-\`order_id, order_date, customer_id, product, category, channel, region, quantity, unit_price, unit_cost, discount_pct, status\`
+`order_id, order_date, customer_id, product, category, channel, region, quantity, unit_price, unit_cost, discount_pct, status`
 
 The included dataset is synthetic and is intended for demonstration and development. Confirm column semantics, currency, refund handling and customer identity rules before using live business data.
+
+## Workspace authorization foundation
+
+`src/access_control.py` defines the initial workspace domain contract:
+
+- Roles: owner, admin, analyst and viewer
+- Permissions: view dashboard, import data, export data, manage members and manage workspace
+- Explicit workspace-ID matching to reject cross-workspace access
+- Inactive or missing memberships fail closed
+- `require_permission` raises an authorization error when a check fails
+
+The policy is framework-independent and covered by unit tests. It is not yet connected to a trusted identity provider, database membership records, Streamlit session state or data queries. Do not treat this policy module by itself as production authentication or tenant isolation. The next implementation stage must bind verified identities to persisted memberships and apply workspace scoping to every read and write.
 
 ## Metric definitions
 
@@ -56,4 +69,5 @@ The included dataset is synthetic and is intended for demonstration and developm
 - The demo dataset is synthetic.
 - Forecasts are planning baselines, not guarantees.
 - RFM risk scores are operational heuristics and must not be presented as validated churn probabilities.
-- The current app remains a single-workspace prototype. Upload handling is not authentication or tenant isolation; multi-user access controls, tenant-scoped persistence, governed connectors and production data controls are future product work.
+- Uploads are session-scoped and in-memory only.
+- The current Streamlit app remains a single-workspace prototype. Authentication, persisted memberships, tenant-scoped persistence, governed connectors and production data controls are not yet implemented.
