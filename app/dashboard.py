@@ -7,6 +7,7 @@ import streamlit as st
 from src.cleaning import load_and_clean
 from src.metrics import cohort_retention, forecast, kpis, monthly, product_analysis, rfm
 from src.dashboard_data import filter_orders
+from src.retention_playbook import build_retention_playbook
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "raw" / "orders.csv"
@@ -182,6 +183,21 @@ with customer_actions:
         actions = actions.sort_values(["risk_score", "monetary"], ascending=[False, False])
         st.dataframe(actions[["customer_id", "segment", "recency", "frequency", "monetary", "risk_score", "recommended_action"]].head(100).style.format({"monetary": "$ {:,.0f}", "risk_score": "{:.2f}"}), use_container_width=True, hide_index=True)
         st.download_button("Export customer action list (CSV)", actions.to_csv(index=False).encode("utf-8"), file_name="customer_action_list.csv", mime="text/csv")
+
+        section_title("Retention campaign planner", "Turn segment signals into testable campaign briefs with margin-aware incentive guardrails.")
+        playbook = build_retention_playbook(rfm_data)
+        st.dataframe(
+            playbook.style.format({"customer_revenue": "$ {:,.0f}", "avg_risk_score": "{:.2f}"}),
+            use_container_width=True,
+            hide_index=True,
+        )
+        st.download_button(
+            "Export retention campaign plan (CSV)",
+            playbook.to_csv(index=False).encode("utf-8"),
+            file_name="retention_campaign_plan.csv",
+            mime="text/csv",
+        )
+        st.caption("RFM risk is a heuristic prioritisation signal, not a calibrated churn probability. Validate campaign consent, unit economics and holdout design before activation.")
     else:
         st.info("At least five distinct customers are required for RFM prioritisation.")
 
