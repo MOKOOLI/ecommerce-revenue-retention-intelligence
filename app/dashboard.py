@@ -19,26 +19,44 @@ st.markdown(
     """
     <style>
       @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-      :root { --ink:#e8eef8; --muted:#91a0b7; --line:rgba(148,163,184,.14); }
+      :root { --ink:#edf4fb; --muted:#8fa3b8; --line:rgba(148,170,194,.13); --teal:#55e0ce; --panel:#101f30; }
       html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-      .stApp { background:radial-gradient(ellipse at 12% 0%,rgba(31,91,113,.22),transparent 34%),#08111e; color:var(--ink); }
-      [data-testid="stHeader"] { background:rgba(8,17,30,.82); }
-      [data-testid="stSidebar"] { background:#0b1726; border-right:1px solid var(--line); }
-      [data-testid="stMetric"] { background:linear-gradient(145deg,rgba(20,37,56,.96),rgba(14,27,43,.96)); border:1px solid var(--line); padding:17px 18px; border-radius:14px; }
-      [data-testid="stMetricLabel"] p { color:#9eacc1; font-size:.78rem; }
-      [data-testid="stMetricValue"] { color:#f3f7fc; font-family:'Manrope',sans-serif; font-weight:800; }
-      h1,h2,h3 { font-family:'Manrope',sans-serif !important; letter-spacing:-.035em; }
+      .stApp { background:radial-gradient(ellipse at 10% -8%,rgba(31,111,125,.24),transparent 36%),radial-gradient(ellipse at 94% 18%,rgba(36,75,111,.15),transparent 30%),#07111d; color:var(--ink); }
+      [data-testid="stMain"] .block-container { max-width:1540px; padding-top:2rem; padding-bottom:3rem; }
+      [data-testid="stHeader"] { background:rgba(7,17,29,.88); border-bottom:1px solid rgba(148,170,194,.07); }
+      [data-testid="stSidebar"] { background:linear-gradient(180deg,#0b1928,#091522); border-right:1px solid var(--line); }
+      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 { color:#f2f7fc; font-size:1.02rem !important; letter-spacing:-.02em; }
+      [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color:#6f899f; letter-spacing:.12em; font-size:.62rem; font-weight:700; }
+      [data-testid="stMetric"] { min-height:128px; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(145deg,rgba(20,39,57,.98),rgba(12,27,42,.98)); border:1px solid rgba(126,164,188,.15); padding:19px 20px; border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.12); transition:transform .18s ease,border-color .18s ease; }
+      [data-testid="stMetric"]:hover { transform:translateY(-2px); border-color:rgba(85,224,206,.38); }
+      [data-testid="stMetricLabel"] p { color:#91a8bd; font-size:.75rem; font-weight:600; letter-spacing:.02em; }
+      [data-testid="stMetricValue"] { color:#f4f8fc; font-family:'Manrope',sans-serif; font-weight:800; font-size:1.75rem; letter-spacing:-.055em; }
+      h1,h2,h3 { font-family:'Manrope',sans-serif !important; letter-spacing:-.04em; }
       h1 { font-size:2.05rem !important; } h2 { font-size:1.28rem !important; }
-      .hero { border:1px solid rgba(69,214,197,.22); background:linear-gradient(115deg,rgba(17,45,59,.96),rgba(17,29,45,.96) 58%,rgba(26,42,63,.92)); border-radius:18px; padding:25px 28px; margin:4px 0 22px; box-shadow:0 18px 55px rgba(0,0,0,.18); }
-      .eyebrow { color:#69dfd0; text-transform:uppercase; letter-spacing:.16em; font-size:.68rem; font-weight:700; }
-      .hero-title { color:#f4f8fc; font-family:'Manrope',sans-serif; font-weight:800; font-size:1.72rem; margin:8px 0 6px; }
-      .hero-copy { color:#aab8ca; font-size:.92rem; max-width:760px; line-height:1.65; }
-      .section-note { color:#93a3b8; font-size:.83rem; margin-top:-8px; }
-      div[data-testid="stTabs"] button { color:#aebbd0; font-weight:600; }
-      div[data-testid="stTabs"] button[aria-selected="true"] { color:#63dfd0; border-bottom-color:#45d6c5; }
-      div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-      .stDownloadButton>button { border:1px solid rgba(69,214,197,.34); border-radius:10px; background:rgba(69,214,197,.10); color:#c8fff7; }
-      hr { border-color:var(--line); } footer { visibility:hidden; }
+      .brandbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:0 2px 16px; margin-bottom:16px; border-bottom:1px solid var(--line); }
+      .brandlockup { display:flex; align-items:center; gap:11px; color:#eaf4fb; font-family:'Manrope',sans-serif; font-weight:800; letter-spacing:-.035em; font-size:1rem; }
+      .brandmark { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; color:#06211f; font-size:1.1rem; background:linear-gradient(140deg,#77f0d8,#39b9b9); box-shadow:0 7px 22px rgba(69,214,197,.2); }
+      .brandmeta { color:#7f9bb0; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; }
+      .livepill { border:1px solid rgba(85,224,206,.25); border-radius:999px; padding:6px 11px; color:#8ce8dc; background:rgba(47,183,165,.08); font-size:.68rem; font-weight:700; letter-spacing:.04em; white-space:nowrap; }
+      .hero { position:relative; overflow:hidden; border:1px solid rgba(85,224,206,.23); background:radial-gradient(ellipse at 88% 12%,rgba(53,172,174,.18),transparent 36%),linear-gradient(115deg,rgba(15,48,59,.98),rgba(13,29,45,.98) 60%,rgba(19,40,58,.96)); border-radius:22px; padding:29px 32px; margin:4px 0 22px; box-shadow:0 22px 65px rgba(0,0,0,.2); }
+      .hero:after { content:''; position:absolute; width:250px; height:250px; right:-70px; top:-115px; border:1px solid rgba(103,230,216,.15); border-radius:50%; box-shadow:0 0 0 25px rgba(103,230,216,.025),0 0 0 55px rgba(103,230,216,.02); pointer-events:none; }
+      .eyebrow { color:#73e5d5; text-transform:uppercase; letter-spacing:.17em; font-size:.66rem; font-weight:800; }
+      .hero-title { color:#f4f8fc; font-family:'Manrope',sans-serif; font-weight:800; font-size:clamp(1.45rem,2.4vw,2rem); letter-spacing:-.055em; line-height:1.18; margin:10px 0 8px; max-width:820px; }
+      .hero-copy { color:#aabed0; font-size:.9rem; max-width:790px; line-height:1.7; }
+      .hero-foot { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+      .herotag { border:1px solid rgba(147,204,208,.16); border-radius:999px; padding:6px 10px; color:#b5d3d9; background:rgba(4,17,28,.22); font-size:.67rem; font-weight:600; }
+      .section-note { color:#8fa5b9; font-size:.81rem; margin-top:-8px; line-height:1.55; }
+      div[data-testid="stTabs"] { border-bottom:1px solid var(--line); }
+      div[data-testid="stTabs"] button { color:#9db0c3; font-weight:650; padding-top:13px; padding-bottom:13px; }
+      div[data-testid="stTabs"] button[aria-selected="true"] { color:#6de3d4; border-bottom-color:#55e0ce; }
+      div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:13px; overflow:hidden; background:rgba(12,25,39,.72); }
+      div[data-testid="stAlert"] { border-radius:12px; }
+      .stDownloadButton>button, .stButton>button { border:1px solid rgba(85,224,206,.32); border-radius:11px; background:linear-gradient(135deg,rgba(48,157,150,.17),rgba(40,103,127,.13)); color:#c8fff7; font-weight:700; transition:all .18s ease; }
+      .stDownloadButton>button:hover, .stButton>button:hover { border-color:rgba(85,224,206,.65); background:rgba(55,180,164,.2); color:#fff; }
+      [data-testid="stFileUploader"] { border:1px dashed rgba(102,170,183,.3); border-radius:13px; background:rgba(15,35,51,.5); padding:8px; }
+      [data-testid="stSelectbox"], [data-testid="stMultiSelect"], [data-testid="stDateInput"] { border-radius:10px; }
+      hr { border-color:var(--line); margin:1.6rem 0; } footer { visibility:hidden; }
+      @media (max-width: 760px) { [data-testid="stMain"] .block-container { padding:1rem .85rem 2rem; } .hero { padding:22px 19px; border-radius:17px; } .hero-title { font-size:1.42rem; } [data-testid="stMetric"] { min-height:105px; padding:14px; } [data-testid="stMetricValue"] { font-size:1.35rem; } .brandmeta { display:none; } }
     </style>
     """,
     unsafe_allow_html=True,
@@ -57,7 +75,10 @@ def section_title(title: str, note: str | None = None) -> None:
         st.markdown(f'<p class="section-note">{note}</p>', unsafe_allow_html=True)
 
 st.sidebar.markdown("## ◈ Commerce Intelligence")
-st.sidebar.caption("GROWTH COMMAND CENTER")
+st.sidebar.caption("REVENUE · RETENTION · PROFITABILITY")
+st.sidebar.markdown("---")
+st.sidebar.markdown("**WORKSPACE**")
+st.sidebar.caption("Executive analytics environment")
 st.sidebar.divider()
 st.sidebar.markdown("### Data workspace")
 uploaded_file = st.sidebar.file_uploader(
@@ -120,10 +141,15 @@ products = product_analysis(data)
 
 st.markdown(
     """
+    <div class="brandbar">
+      <div class="brandlockup"><span class="brandmark">◈</span><span>COMMERCE INTELLIGENCE<div class="brandmeta">REVENUE & RETENTION PLATFORM</div></span></div>
+      <span class="livepill">● ANALYTICS WORKSPACE</span>
+    </div>
     <div class="hero">
-      <div class="eyebrow">Commerce performance / intelligence suite</div>
-      <div class="hero-title">Know what drives growth. Act before revenue leaks.</div>
-      <div class="hero-copy">A decision workspace for revenue performance, customer retention and product economics. Explore the commercial signals behind every order and turn them into focused actions.</div>
+      <div class="eyebrow">EXECUTIVE COMMAND CENTER / COMMERCE PERFORMANCE</div>
+      <div class="hero-title">Turn every transaction into a smarter growth decision.</div>
+      <div class="hero-copy">A unified intelligence workspace for revenue performance, customer lifetime value and product economics. Identify what is accelerating growth, where margin is leaking and which customer relationships deserve action.</div>
+      <div class="hero-foot"><span class="herotag">Revenue intelligence</span><span class="herotag">Retention analytics</span><span class="herotag">Product profitability</span><span class="herotag">Action planning</span></div>
     </div>
     """,
     unsafe_allow_html=True,
