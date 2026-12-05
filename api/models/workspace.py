@@ -36,6 +36,7 @@ class Workspace(Base):
     __tablename__ = "workspaces"
     __table_args__ = (
         CheckConstraint("length(trim(name)) BETWEEN 2 AND 120", name="ck_workspaces_name_length"),
+        CheckConstraint("status IN ('active', 'suspended', 'archived')", name="ck_workspaces_status"),
     )
 
     id: Mapped[object] = mapped_column(Uuid(as_uuid=True), primary_key=True, server_default=_UUID_DEFAULT)
