@@ -43,6 +43,13 @@ Replace `data/raw/orders.csv` with an order export containing:
 
 The included dataset is synthetic and is intended for demonstration and development. Confirm column semantics, currency, refund handling and customer identity rules before using live business data.
 
+## SaaS workspace architecture
+
+- Architecture and rollout plan: [docs/saas_workspace_architecture.md](docs/saas_workspace_architecture.md)
+- PostgreSQL 13+ schema draft: [db/migrations/0001_workspace_foundation.sql](db/migrations/0001_workspace_foundation.sql)
+- The draft includes workspace and membership records, data sources, import jobs, audit events, tenant-aware constraints and row-level security policies.
+- The migration is committed for review only. It has not been run against any database. RLS requires a trusted backend to set the transaction-local workspace scope after verifying identity and membership, and a restricted database runtime role without table ownership, superuser or BYPASSRLS privileges.
+
 ## Workspace authorization foundation
 
 `src/access_control.py` defines the initial workspace domain contract:
