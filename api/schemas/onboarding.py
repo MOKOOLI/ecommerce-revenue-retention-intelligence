@@ -4,7 +4,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import List
 
-from pydantic import BaseModel, Field, constr
+from pydantic import BaseModel, ConfigDict, Field, constr
 
 
 class TeamSize(str, Enum):
@@ -32,16 +32,15 @@ class GrowthGoal(str, Enum):
 
 
 class OnboardingPreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     organization_name: constr(strip_whitespace=True, min_length=2, max_length=80)
     industry: constr(strip_whitespace=True, min_length=2, max_length=80)
     team_size: TeamSize
     currency: constr(pattern=r"^[A-Z]{3}$")
     timezone: constr(strip_whitespace=True, min_length=1, max_length=64)
-    data_sources: List[DataSource] = Field(default_factory=list, max_items=5)
-    growth_goals: List[GrowthGoal] = Field(default_factory=list, min_items=1, max_items=5)
-
-    class Config:
-        extra = "forbid"
+    data_sources: List[DataSource] = Field(default_factory=list, max_length=5)
+    growth_goals: List[GrowthGoal] = Field(min_length=1, max_length=5)
 
 
 class OnboardingPreviewResponse(BaseModel):
