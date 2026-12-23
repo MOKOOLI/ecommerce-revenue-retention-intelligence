@@ -68,6 +68,3 @@ tests/                      pipeline checks
 - Churn risk is an operational score based on inactivity relative to each customer's previous purchase pattern. It is not a medical or credit decision.
 - Forecasting is intentionally conservative: it uses completed monthly revenue and backtests against the most recent periods.
 
-## Project collaboration
-
-- **Project partner & collaborator:** [fatemengh79@gmail.com](mailto:fatemengh79@gmail.com)
